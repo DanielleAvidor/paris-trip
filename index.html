@@ -380,7 +380,7 @@ function dayHTML(i,compact){
    ${p&&!compact?`<div class="tip">${esc(p.tip)} <span class="mut">· בערך ${p.min} דק׳</span></div>`:''}
    ${p?`<div style="margin-top:6px"><a class="mut" target="_blank" rel="noopener" href="${gmPlace(s.p)}">📍 פתח ב-Google Maps</a></div>`:''}</div>`});
  if(!d.stops.length)h+=`<div class="card empty">אין תחנות עדיין. הוסיפו אחת 👆</div>`;
- return h+`</div>`}
+ return h+`</div>`+(compact?'':nearHTML(i))}
 function vPlan(){
  let h=`<div class="chips">`+S.days.map((d,i)=>`<button class="chip ${i===curDay?'on':''}" data-a="day" data-v="${i}">${esc(d.e)} יום ${i+1}</button>`).join('')+`<button class="chip" data-a="addDay">＋ יום</button></div>`;
  if(curDay>=S.days.length)curDay=Math.max(0,S.days.length-1);
@@ -407,21 +407,37 @@ function mapSVG(o){
   s+=idx>=0?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff" font-family="Heebo">${idx+1}</text>`:`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="11">${p.e}</text>`;
   if(isSel||labels)s+=`<text x="${x}" y="${y-17}" text-anchor="middle" font-size="13" font-weight="800" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Heebo">${esc(p.n)}</text>`;
   s+=`</g>`});
+ (o.ideas||[]).forEach(x=>{if(!x.la)return;const[ix,iy]=px(x.la,x.lo),isel=o.selIdea===x.id;s+=`<g class="pin" data-idea="${x.id}"><circle cx="${ix}" cy="${iy}" r="16" fill="transparent"/><circle cx="${ix}" cy="${iy}" r="${isel?9:6}" fill="#fff" stroke="#e0841a" stroke-width="3"/>${isel?`<text x="${ix}" y="${iy-14}" text-anchor="middle" font-size="13" font-weight="800" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Heebo">${esc(x.n)}</text>`:''}</g>`});
  return s+`</svg>`}
 function mapVB(){const w=W/M.z,h=H/M.z;M.cx=Math.min(W-w/2,Math.max(w/2,M.cx));M.cy=Math.min(H-h/2,Math.max(h/2,M.cy));return[M.cx-w/2,M.cy-h/2,w,h]}
+const IDEAS=[{"id":"i01","n":"Dumbo","c":"אוכל","t":"המבורגרים · 4.5 · €10–20 (3 סניפים ברשימה)","la":48.8816516,"lo":2.3369011},{"id":"i02","n":"Dumbo (סניף 2)","c":"אוכל","t":"המבורגרים · 4.5 · €10–20","la":48.8734287,"lo":2.3528596},{"id":"i03","n":"Dumbo (סניף 3)","c":"אוכל","t":"אמריקני · 4.4 · €10–20","la":48.8614633,"lo":2.3642848},{"id":"i04","n":"Junk","c":"אוכל","t":"המבורגרים · 4.6 · €10–20","la":48.8677042,"lo":2.3440285},{"id":"i05","n":"Early June","c":"אוכל","t":"צרפתי מודרני · 4.4 · €30–70","la":48.8729647,"lo":2.3632777},{"id":"i06","n":"Crêperie Little Breizh","c":"אוכל","t":"קרפ צרפתי · 4.7","la":48.8532154,"lo":2.3379479},{"id":"i07","n":"Komé Komé","c":"אוכל","t":"יפני · 4.7 · €10–20","la":48.8727435,"lo":2.3281745},{"id":"i08","n":"DOKIDOKI Marbeuf","c":"אוכל","t":"בר הנדרול · 4.7 · €20–60 (פריז 8)","la":48.8678705,"lo":2.3023268},{"id":"i09","n":"DOKIDOKI","c":"אוכל","t":"בר הנדרול · 4.9 · €20–60","la":48.8801962,"lo":2.3401977},{"id":"i10","n":"DOKIDOKI Louvre","c":"אוכל","t":"בר הנדרול · 4.6 · €20–60 (פריז 1)","la":48.8644102,"lo":2.3439872},{"id":"i11","n":"Yatai Ramen Montparnasse","c":"אוכל","t":"ראמן · 4.7 · €20–30","la":48.8403171,"lo":2.3243059},{"id":"i12","n":"SHOKUDO · iRASSHAi","c":"אוכל","t":"יפני · 4.6 · €20–30","la":48.8626691,"lo":2.3418891},{"id":"i13","n":"Shifu","c":"אוכל","t":"סיני · 4.5 · €10–20 (3 סניפים ברשימה)","la":48.8475481,"lo":2.3870022},{"id":"i14","n":"Shifu (סניף 2)","c":"אוכל","t":"סיני · 4.5 · €10–20","la":48.862647,"lo":2.3713097},{"id":"i15","n":"Shifu (סניף 3)","c":"אוכל","t":"כיסונים · 4.4 · €10–20","la":48.8644114,"lo":2.3549085},{"id":"i16","n":"Folderol","c":"בר","t":"בר יינות · 4.2 · €10–20","la":48.8652388,"lo":2.3690636},{"id":"i17","n":"Bisou.","c":"בר","t":"קוקטיילים · 4.5 · €10–20","la":48.8640676,"lo":2.3658365},{"id":"i18","n":"Spootnik Klub","c":"בר","t":"קוקטיילים · 3.6 · €10–50","la":48.8642954,"lo":2.354811},{"id":"i19","n":"L'Avant Comptoir du Marché","c":"בר","t":"בר · 4.4 · €20–50","la":48.8517684,"lo":2.3354537},{"id":"i20","n":"Boulangerie du Sentier","c":"קפה ומאפים","t":"מאפייה · 4.6 · €1–10","la":48.8679043,"lo":2.3489955},{"id":"i21","n":"Cody's Bagels & Coffee Shop","c":"קפה ומאפים","t":"בייגלים · 4.7 · €10–20","la":48.8674239,"lo":2.3328988},{"id":"i22","n":"Jōhō coffee","c":"קפה ומאפים","t":"בית קפה · 4.8 · €1–10","la":48.8568093,"lo":2.3587991},{"id":"i23","n":"Fringe","c":"קפה ומאפים","t":"בית קפה · 4.6 · €1–10","la":48.8627833,"lo":2.3647928},{"id":"i24","n":"Ritz Paris Le Comptoir Sèvres","c":"קפה ומאפים","t":"פטיסרי · 4.4","la":48.8505142,"lo":2.3252703},{"id":"i25","n":"Aux Merveilleux de Fred","c":"קפה ומאפים","t":"פטיסרי · 4.6 (3 סניפים ברשימה)","la":48.8557109,"lo":2.3564149},{"id":"i26","n":"Aux Merveilleux de Fred (סניף 2)","c":"קפה ומאפים","t":"פטיסרי · 4.6","la":48.8535736,"lo":2.338557},{"id":"i27","n":"Aux Merveilleux de Fred — Gare Saint-Lazare","c":"קפה ומאפים","t":"מאפים · 4.0","la":48.8758885,"lo":2.3240292},{"id":"i28","n":"Marché couvert des Enfants Rouges","c":"שוק וקניות","t":"שוק מקורה · 4.4 · לבדוק אם פתוח (הופיע כסגור זמנית)","la":48.8628656,"lo":2.3620448},{"id":"i29","n":"Caractère de Cochon","c":"שוק וקניות","t":"חנות בשר · 4.0","la":48.8626743,"lo":2.3624648},{"id":"i30","n":"NORMAL — Faubourg Montmartre","c":"שוק וקניות","t":"חנות מוצרים זולים · 4.0","la":48.8725281,"lo":2.3433452},{"id":"i31","n":"NORMAL — Rue d'Alésia 123","c":"שוק וקניות","t":"חנות מוצרים זולים · 4.0","la":48.8290292,"lo":2.3229597},{"id":"i32","n":"NORMAL — Forum des Halles","c":"שוק וקניות","t":"חנות מוצרים זולים · 3.9","la":48.8621875,"lo":2.3453025},{"id":"i33","n":"NORMAL — Bd Saint-Michel","c":"שוק וקניות","t":"חנות מוצרים זולים · 4.1","la":48.8525896,"lo":2.3440172},{"id":"i34","n":"Normal (סניף נוסף)","c":"שוק וקניות","t":"חנות מוצרים זולים · 3.5","la":48.8577539,"lo":2.3512794},{"id":"i35","n":"Normal (סניף נוסף 2)","c":"שוק וקניות","t":"חנות מוצרים זולים · 4.0"}];
+let IDF='all';
+function ideaDay(x){return S.days.findIndex(d=>d.stops.some(s=>s.txt===x.n))}
+function nearHTML(di){const d=S.days[di],pts=dayIds(d).map(id=>P[id]);if(!pts.length)return '';
+ const L=IDEAS.filter(x=>x.la&&ideaDay(x)<0).map(x=>({x,km:Math.min(...pts.map(p=>hav(p,{lat:x.la,lon:x.lo})))})).filter(o=>o.km<=1.5).sort((a,b)=>a.km-b.km).slice(0,4);
+ if(!L.length)return '';
+ return `<div class="sec"><h2>קרוב לתחנות של היום</h2><small>מהרשימה שלכם ב-Google Maps</small></div><div class="grid">`+L.map(o=>`<div class="card"><div class="row"><div class="sp"><b>${esc(o.x.n)}</b><div class="mut">${esc(o.x.c)} · ${esc(o.x.t)} · ${fmtKm(o.km)} מהתחנה הקרובה</div></div><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.x.n+' Paris')}">📍</a><button class="btn sm" data-a="ideaAdd" data-v="${o.x.id}" data-d="${di}">＋ ליום ${di+1}</button></div></div>`).join('')+`</div>`}
+function ideasHTML(){const L=IDEAS;if(!L.length)return '';
+ const cats=[...new Set(L.map(x=>x.c))];
+ let h=`<div class="sec"><h2>רעיונות מ-Google Maps</h2><small>${L.length} מקומות</small></div><div class="chips">`+['all',...cats].map(c=>`<button class="chip ${IDF===c?'on':''}" data-a="idf" data-v="${esc(c)}">${c==='all'?'הכול':esc(c)}</button>`).join('')+`</div><div class="grid">`;
+ L.filter(x=>IDF==='all'||x.c===IDF).forEach(x=>{const inDay=ideaDay(x);
+  h+=`<div class="card"><div class="row"><div class="sp"><b>${esc(x.n)}</b><div class="mut">${esc(x.t)}</div></div><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' Paris')}">📍 מפות</a></div>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">${inDay>=0?`<span class="pill s-done">בלוז · יום ${inDay+1}</span>`:S.days.map((d,i)=>`<button class="chip" data-a="ideaAdd" data-v="${x.id}" data-d="${i}">＋ יום ${i+1}</button>`).join('')}</div></div>`});
+ return h+`</div>`}
 function vMap(){
  let routes=[],pins=Object.keys(P),seq=null,pc=null,nums={};
  if(M.extra){routes=[{ids:M.extra,c:'#b23a54',w:4}];seq=M.extra;pins=M.extra}
  else if(M.day==='all'){S.days.forEach((d,i)=>{routes.push({ids:dayIds(d),c:COL[i%COL.length],w:2.5});dayIds(d).forEach((id,k)=>{if(!nums[id])nums[id]=k+1})})}
  else if(M.day>=0&&S.days[M.day]){const ids=dayIds(S.days[M.day]);routes=[{ids,c:COL[M.day%COL.length],w:4}];seq=ids;pins=ids}
  const showLabels=!!seq;
- let h=`<div class="chips"><button class="chip ${M.day==='all'&&!M.extra?'on':''}" data-a="mapDay" data-v="all">הכול</button>`+S.days.map((d,i)=>`<button class="chip ${M.day===i&&!M.extra?'on':''}" data-a="mapDay" data-v="${i}"><span style="color:${COL[i%COL.length]}">●</span> יום ${i+1}</button>`).join('')+(M.extra?`<button class="chip on" data-a="mapDay" data-v="all">✕ מסלול מותאם</button>`:'')+`</div>`;
- h+=`<div class="mapbox">${mapSVG({id:'mapsvg',routes,pins,seq,nums,sel:M.sel,vb:mapVB(),labels:showLabels})}<div class="zoom"><button data-a="zin">＋</button><button data-a="zout">−</button></div></div>`;
+ let h=`<div class="chips"><button class="chip ${M.day==='all'&&!M.extra?'on':''}" data-a="mapDay" data-v="all">הכול</button>`+S.days.map((d,i)=>`<button class="chip ${M.day===i&&!M.extra?'on':''}" data-a="mapDay" data-v="${i}"><span style="color:${COL[i%COL.length]}">●</span> יום ${i+1}</button>`).join('')+(M.extra?`<button class="chip on" data-a="mapDay" data-v="all">✕ מסלול מותאם</button>`:'')+`<button class="chip ${M.ideas?'on':''}" data-a="mapIdeas">🍴 רעיונות</button>`+`</div>`;
+ h+=`<div class="mapbox">${mapSVG({id:'mapsvg',routes,pins,seq,nums,sel:M.sel,vb:mapVB(),labels:showLabels,ideas:M.ideas?IDEAS:null,selIdea:M.selIdea})}<div class="zoom"><button data-a="zin">＋</button><button data-a="zout">−</button></div></div>`;
  h+=`<div class="mut" style="margin:6px 2px">מפה סכמטית של מרכז פריז (גוררים להזזה). לניווט אמיתי לחצו על הכפתורים ל-Google Maps.</div>`;
  if(M.day==='all'&&!M.extra)h+=S.days.map((d,i)=>`<div class="mut" style="margin:4px 2px"><b style="color:${COL[i%COL.length]}">●</b> יום ${i+1}: ${dayIds(d).map((id,k)=>(k+1)+'. '+esc(P[id].n)).join(' · ')}</div>`).join('');
+ if(M.ideas&&M.selIdea){const x=IDEAS.find(i=>i.id===M.selIdea);if(x){const dd=ideaDay(x);h+=`<div class="card" style="margin-top:10px"><div class="row"><div class="ico">🍴</div><div class="sp"><b style="font-size:18px">${esc(x.n)}</b><div class="mut">${esc(x.c)} · ${esc(x.t)}</div></div><button class="x" data-a="unsel">✕</button></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">${dd>=0?`<span class="pill s-done">בלוז · יום ${dd+1}</span>`:S.days.map((d,i)=>`<button class="chip" data-a="ideaAdd" data-v="${x.id}" data-d="${i}">＋ יום ${i+1}</button>`).join('')}<a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n+' Paris')}">📍 מפות</a></div></div>`}}
  if(M.sel&&P[M.sel]){const p=P[M.sel],di=pinDay(M.sel);h+=`<div class="card" style="margin-top:10px"><div class="row"><div class="ico">${p.e}</div><div class="sp"><b style="font-size:18px">${esc(p.n)}</b><div class="mut">${di>=0?'ביום '+(di+1)+' · ':'עדיין לא בלוז · '}בערך ${p.min} דק׳</div></div><button class="x" data-a="unsel">✕</button></div><div class="tip">${esc(p.tip)}</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn red sm" target="_blank" rel="noopener" href="${gmPlace(M.sel)}">📍 Google Maps</a><button class="btn ghost sm" data-a="pinToDay" data-v="${M.sel}">＋ הוסף ליום</button></div></div>`}
  if(seq&&seq.length>1){const st=legStats(seq);h+=`<div class="card" style="margin-top:10px"><b>🚶 ${fmtKm(st.km)} · ~${st.min} דק׳ הליכה</b> <a class="btn sm" style="float:left" target="_blank" rel="noopener" href="${gmDir(seq)}">ניווט</a></div>`}
- return h}
+ return h+ideasHTML()}
 
 /* ---- routes ---- */
 function vRoutes(){
@@ -460,7 +476,7 @@ const fmtMsg=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function chatHTML(){
  if(!AG.msgs.length)return '';
  return AG.msgs.map(m=>m.role==='user'?`<div class="msg u">${esc(m.text)}</div>`:
-  `<div class="msg a">${(m.acts||[]).map(a=>`<span class="act">✓ ${esc(a)}</span>`).join('')}${m.text?fmtMsg(m.text):'<span class="dots"><span></span><span></span><span></span></span>'}</div>`).join('')}
+  `<div class="msg a">${(m.acts||[]).map(a=>`<span class="act">✓ ${esc(a)}</span>`).join('')}${m.text?fmtMsg(m.text):'<span class="dots"><span></span><span></span><span></span></span>'}${(m.links||[]).map(q=>`<div style="margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(q)}">🔎 חפשו ב-Claude</a><div class="mut" style="margin-top:4px">${esc(q)}</div></div>`).join('')}</div>`).join('')}
 function updateChat(){const c=document.getElementById('chat');if(c){c.innerHTML=chatHTML();scrollTo({top:document.body.scrollHeight})}
  const b=document.getElementById('askbtn');if(b)b.disabled=AG.busy}
 function vAgent(){
@@ -475,13 +491,14 @@ function vAgent(){
 function agentInstr(){
  const places=Object.keys(P).map(id=>id+'='+P[id].n).join(', ');
  return `אתם הסוכן האישי של זוג ישראלי שמתכנן טיול לפריז, ותפקידכם לעזור להם לסגור את כל מה שפתוח: טיסות, מלון, כרטיסים, משימות.
-כללים: ענו בעברית, קצר וחם, בלי הקדמות. קודם קראו את מצב הטיול עם get_trip. כשהמשתמשים מספרים שסגרו או שינו משהו — עדכנו אותו בדף בעזרת הכלים (update_booking, add_task, complete_task, add_stop, add_booking, set_start_date) ואז אשרו במשפט אחד מה עודכן.
+כללים: ענו בעברית, קצר וחם, בלי הקדמות. קודם קראו את מצב הטיול עם get_trip. כשהמשתמשים מספרים שסגרו או שינו משהו — עדכנו אותו בדף בעזרת הכלים (update_booking, add_task, update_task, delete_task, complete_task, add_stop, add_booking, set_start_date) ואז אשרו במשפט אחד מה עודכן.
+משימות: שמרו כל משימה קצרה, שורה אחת עד כ-120 תווים; פרטים ארוכים ותוכנית מפורטת כתבו בתשובה ולא בתוך המשימה. לפני שמוסיפים משימה בדקו ב-get_trip שאין כבר דומה לה. כשמבקשים לאחד משימות: עדכנו אחת עם update_task ומחקו את השאר עם delete_task, ואל תסמנו אותן כבוצעו. אל תסמנו משהו כבוצע אלא אם המשתמשים אמרו שבוצע.
 אתם לא יכולים להזמין, לשלם או לשלוח הודעות בשמם, ואל תטענו שעשיתם זאת. אפשר לנסח להם הודעות/מיילים (באנגלית או צרפתית אם צריך) להעתקה, לתעדף, ולבנות תוכנית פעולה עם סדר וזמנים.
-אין לכם גישה לאינטרנט: אל תמציאו מחירים, שעות פתיחה, מספרי הזמנה או כללי כניסה — אמרו שצריך לוודא באתר הרשמי. אם חסר מידע (תאריכים, שם המלון), שאלו שאלה אחת קצרה.
+אין לכם גישה לאינטרנט: אל תמציאו מחירים, שעות פתיחה, מספרי הזמנה, זמינות או כללי כניסה. כשהשאלה דורשת מידע עדכני כזה, אל תכתבו "נחפש יחד" ואל תשאירו אותם לבד: קראו לכלי search_in_claude עם שאלה מלאה ועצמאית בעברית (כולל המקום, התאריכים אם ידועים, והבקשה להסתמך על האתר הרשמי), וכתבו משפט אחד שמתחת מופיע כפתור שפותח חיפוש ב-Claude. אם חסר מידע (תאריכים, שם המלון), שאלו שאלה אחת קצרה.
 מקומות זמינים להוספה ללוז (id=שם): ${places}.
 תאריך היום: ${new Date().toISOString().slice(0,10)}.`}
 function agentTools(cur){
- const act=t=>{cur.acts.push(t);save();softRender();updateChat()};
+ const act=t=>{t=String(t);cur.acts.push(t.length>70?t.slice(0,70)+'…':t);save();softRender();updateChat()};
  const bk=id=>S.bookings.find(b=>b.id===id);
  return [
  {name:'get_trip',description:'מחזיר את מצב הטיול: תאריך יציאה, ימים ותחנות, הזמנות עם סטטוס, ומשימות.',inputSchema:{type:'object',properties:{}},
@@ -493,8 +510,14 @@ function agentTools(cur){
   execute:i=>{const b=bk(i.id);if(!b)throw new Error('לא נמצאה הזמנה '+i.id);['status','when','code','price','note'].forEach(k=>{if(i[k]!=null&&(k!=='status'||ORDER.includes(i[k])))b[k]=i[k]});act(b.n+' → '+STATUS[b.status]);return{ok:true}}},
  {name:'add_booking',description:'הוספת הזמנה חדשה למעקב.',inputSchema:{type:'object',properties:{name:{type:'string'},category:{type:'string'},urgent:{type:'boolean'}},required:['name']},
   execute:i=>{const b={id:uid(),cat:i.category||'כללי',e:'🎫',n:i.name,urgent:i.urgent?1:0,status:'todo',when:'',code:'',price:'',note:''};S.bookings.push(b);act('נוספה הזמנה: '+i.name);return{ok:true,id:b.id}}},
+ {name:'search_in_claude',description:'כשצריך מידע עדכני מהאינטרנט (מחירים, שעות, זמינות, כללים): מציג למשתמשים כפתור שפותח שיחה חדשה ב-Claude עם השאלה שכתבתם, כדי שיקבלו תשובה עם חיפוש אמיתי. כתבו שאלה מלאה ועצמאית בעברית.',inputSchema:{type:'object',properties:{question:{type:'string'}},required:['question']},
+  execute:i=>{const q=String(i.question||'').trim().slice(0,600);if(!q)throw new Error('חסרה שאלה');(cur.links=cur.links||[]).push(q);act('נוסף כפתור חיפוש ב-Claude');return{ok:true}}},
  {name:'add_task',description:'הוספת משימה לרשימת "לסגור".',inputSchema:{type:'object',properties:{text:{type:'string'},urgent:{type:'boolean'}},required:['text']},
   execute:i=>{S.tasks.push({id:uid(),txt:i.text,urgent:!!i.urgent,done:false});act('נוספה משימה: '+i.text);return{ok:true}}},
+ {name:'update_task',description:'עריכת טקסט של משימה קיימת (או דחיפות) לפי id. להשתמש כדי לאחד או לתקן משימות במקום להוסיף חדשות.',inputSchema:{type:'object',properties:{id:{type:'string'},text:{type:'string'},urgent:{type:'boolean'}},required:['id']},
+  execute:i=>{const t=S.tasks.find(x=>x.id===i.id);if(!t)throw new Error('לא נמצאה משימה');if(typeof i.text==='string'&&i.text.trim())t.txt=i.text.trim().slice(0,200);if(typeof i.urgent==='boolean')t.urgent=i.urgent;act('עודכנה משימה: '+t.txt);return{ok:true}}},
+ {name:'delete_task',description:'מחיקת משימה לפי id. להשתמש כשמאחדים משימות או כשהמשתמשים מבקשים למחוק.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute:i=>{const k=S.tasks.findIndex(x=>x.id===i.id);if(k<0)throw new Error('לא נמצאה משימה');const t=S.tasks.splice(k,1)[0];act('נמחקה משימה: '+t.txt);return{ok:true}}},
  {name:'complete_task',description:'סימון משימה כבוצעה (או לא) לפי id.',inputSchema:{type:'object',properties:{id:{type:'string'},done:{type:'boolean'}},required:['id']},
   execute:i=>{const t=S.tasks.find(x=>x.id===i.id);if(!t)throw new Error('לא נמצאה משימה');t.done=i.done!==false;act((t.done?'בוצע: ':'נפתח מחדש: ')+t.txt);return{ok:true}}},
  {name:'add_stop',description:'הוספת תחנה ללוז. day מתחיל ב-1. place הוא id ממקומות הידועים (אופציונלי), txt טקסט חופשי, time בפורמט HH:MM.',inputSchema:{type:'object',properties:{day:{type:'integer'},place:{type:'string'},txt:{type:'string'},time:{type:'string'}},required:['day']},
@@ -504,7 +527,7 @@ function agentTools(cur){
  ]}
 async function agentSend(text){
  text=(text||'').trim();if(!text||AG.busy||!AG.sample)return;
- AG.msgs.push({role:'user',text});const cur={role:'assistant',text:'',acts:[]};AG.msgs.push(cur);AG.busy=true;updateChat();
+ AG.msgs.push({role:'user',text});const cur={role:'assistant',text:'',acts:[],links:[]};AG.msgs.push(cur);AG.busy=true;updateChat();
  const input=AG.msgs.slice(0,-1).map((m,i)=>({role:m.role,content:i===0?agentInstr()+'\n\n---\n'+m.text:m.text}));
  try{
   const r=await AG.sample(input,{tools:agentTools(cur),cache:false,onText:({text})=>{cur.text=text;updateChat()}});
@@ -573,7 +596,7 @@ const A={
  down:(v,el)=>{const a=S.days[+el.dataset.d].stops,i=a.findIndex(s=>s.id===v);if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];save();render()}},
  showDayMap:v=>{M.day=+v;M.extra=null;M.sel=null;M.z=1;M.cx=W/2;M.cy=H/2;tab='map';render();scrollTo(0,0)},
  mapDay:v=>{M.day=v==='all'?'all':+v;M.extra=null;M.sel=null;M.z=1;M.cx=W/2;M.cy=H/2;render()},
- unsel:()=>{M.sel=null;render()},
+ unsel:()=>{M.sel=null;M.selIdea=null;render()},
  zin:()=>{M.z=Math.min(5,M.z*1.5);render()},
  zout:()=>{M.z=Math.max(1,M.z/1.5);render()},
  pinToDay:v=>{modal('להוסיף ליום',`<label>יום</label><select name="d">${S.days.map((d,i)=>`<option value="${i}">יום ${i+1} · ${esc(d.title)}</option>`).join('')}</select><label>שעה (אופציונלי)</label><input type="time" name="t">`,fd=>{const d=S.days[+fd.get('d')];d.stops.push({id:uid(),t:fd.get('t')||'',p:v,txt:'',done:false});d.stops.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))})},
@@ -599,11 +622,14 @@ const A={
  netHub:()=>{const b=S.bookings.find(x=>x.id==='b_h');if(b)bookModal(b);else{tab='book';render()}},
  pv:()=>{PV=!PV;render()},
  more:()=>{MORE=!MORE;render()},
+ idf:v=>{IDF=v;render()},
+ mapIdeas:()=>{M.ideas=!M.ideas;M.selIdea=null;render()},
+ ideaAdd:(v,el)=>{const x=IDEAS.find(i=>i.id===v),d=S.days[+el.dataset.d];if(!x||!d)return;if(!d.stops.some(s=>s.txt===x.n))d.stops.push({id:uid(),t:'',p:'',txt:x.n,done:false});save();render()},
  fxEdit:()=>{ensureFx();modal('עדכון שער',`<label>כמה שקלים שווה יורו אחד?</label><input name="r" inputmode="decimal" value="${S.fx.rate.toFixed(2)}"><div class="mut" style="margin-top:8px">אפשר לבדוק את השער באפליקציית הבנק או בכרטיס האשראי. בגרסת ה-GitHub השער מתעדכן לבד כשיש אינטרנט.</div>`,fd=>{const r=parseFloat(String(fd.get('r')).replace(',','.'));if(isFinite(r)&&r>0.5&&r<20)S.fx={rate:r,date:'',live:false}})},
  bReopen:v=>{const b=S.bookings.find(x=>x.id===v);if(b){b.status='todo';save();render()}},
  bDone:v=>{const b=S.bookings.find(x=>x.id===v);if(b){b.status='done';save();render()}}
 };
-const UNDO={stopTog:'התחנה עודכנה',netStop:'התחנה עודכנה',delStop:'התחנה נמחקה',delDay:'היום נמחק',bCycle:'ההזמנה עודכנה',bDone:'ההזמנה נסגרה',bReopen:'ההזמנה הוחזרה',tTog:'המשימה עודכנה',tDel:'המשימה נמחקה'};
+const UNDO={ideaAdd:'נוסף ללוז',stopTog:'התחנה עודכנה',netStop:'התחנה עודכנה',delStop:'התחנה נמחקה',delDay:'היום נמחק',bCycle:'ההזמנה עודכנה',bDone:'ההזמנה נסגרה',bReopen:'ההזמנה הוחזרה',tTog:'המשימה עודכנה',tDel:'המשימה נמחקה'};
 let toastT=null;
 function toastUndo(msg,snap){
  const t=document.getElementById('toast');if(!t)return;
@@ -614,7 +640,8 @@ Object.keys(UNDO).forEach(n=>{const f=A[n];A[n]=(v,el,e)=>{const snap=JSON.strin
 let dragMoved=false;
 document.addEventListener('click',e=>{
  const pin=e.target.closest('[data-pin]');
- if(pin){if(!dragMoved){M.sel=pin.dataset.pin;render()}return}
+ const ip=e.target.closest('[data-idea]');if(ip){if(!dragMoved){M.selIdea=ip.dataset.idea;M.sel=null;render()}return}
+ if(pin){if(!dragMoved){M.sel=pin.dataset.pin;M.selIdea=null;render()}return}
  const el=e.target.closest('[data-a]');if(!el)return;
  const f=A[el.dataset.a];if(f){e.stopPropagation();f(el.dataset.v,el,e)}});
 document.addEventListener('submit',e=>{if(e.target.id==='askform'){e.preventDefault();const i=document.getElementById('askin'),t=i.value;i.value='';agentSend(t)}});
